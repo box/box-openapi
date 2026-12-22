@@ -14,7 +14,7 @@
       "url": "https://www.apache.org/licenses/LICENSE-2.0"
     },
     "version": "2026.0",
-    "x-box-commit-hash": "8fb4f31f9e"
+    "x-box-commit-hash": "63b46614d6"
   },
   "servers": [
     {
@@ -5527,7 +5527,8 @@
           }
         ],
         "title": "Automate Workflow Actions",
-        "x-box-resource-id": "automate_workflows_v2026.0"
+        "x-box-resource-id": "automate_workflows_v2026.0",
+        "x-box-tag": "automate_workflows"
       },
       "AutomateWorkflowStartRequest": {
         "description": "Request body to start an Automate workflow.",
@@ -5707,7 +5708,7 @@
                 "$ref": "#/components/schemas/DocumentSplitCreateRequestType"
               },
               {
-                "description": "The caller-supplied input that was used to perform the split. The\nshape mirrors the request: for a `manual` split, `split_input`\ncontains `split_type` and `split_definition`; for a `page_selection`\nsplit, `split_input` contains `split_type` and `page_selection`; for\na `smart` split, `split_input` contains `split_type` and the\ncaller-supplied `prompt`. For smart splits, the page ranges that Box\nproduced are exposed under `output.split_definition`."
+                "description": "The caller-supplied input that was used to perform the split. The\nshape mirrors the request: for a `manual` split, `split_input`\ncontains `split_type` and `split_definition`; for a `page_selection`\nsplit, `split_input` contains `split_type` and `page_selection`; for\na `smart` split, `split_input` contains `split_type` and the\ncaller-supplied `prompt`. For smart splits, the page selection that\nBox produced is exposed under `output.page_selection`. Smart splits\ncreated before Box reported `page_selection` expose their page\nranges under `output.split_definition` instead."
               }
             ]
           },
@@ -6063,7 +6064,7 @@
             }
           },
           "split_definition": {
-            "description": "The page ranges that Box produced for a `smart` split. Each entry\ncorresponds to one generated file with the inclusive page range\n`[start, end]`. Omitted or `null` for `manual` splits, where the\ncaller-supplied ranges are available in `split_input.split_definition`.\nOmitted for `page_selection` splits, where the caller-supplied page\nlayout is available in `split_input.page_selection`.",
+            "description": "The page ranges that Box produced for a `smart` split created before\nsmart splits reported `page_selection`. Each entry corresponds to one\ngenerated file with the inclusive page range `[start, end]`. Omitted for\nevery other split, including newer `smart` splits, which report\n`page_selection` instead. A `smart` split may report neither field when\nBox could not produce a complete page selection for it.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DocumentSplitPageRange"
@@ -6079,6 +6080,46 @@
               }
             ],
             "nullable": true
+          },
+          "page_selection": {
+            "description": "The page selection that Box produced for a `smart` split. Each item\ncorresponds to one generated file and lists the page segments assembled\ninto it, in the same shape as `split_input.page_selection`. Omitted or\n`null` for `manual` and `page_selection` splits, where the\ncaller-supplied input is available in `split_input`. Also omitted for a\n`smart` split when Box could not produce a complete page selection.",
+            "example": [
+              {
+                "name": "cover",
+                "segments": [
+                  {
+                    "type": "single_page",
+                    "page": 1
+                  }
+                ]
+              },
+              {
+                "name": "exhibits",
+                "segments": [
+                  {
+                    "type": "page_range",
+                    "start": 2,
+                    "end": 5
+                  },
+                  {
+                    "type": "single_page",
+                    "page": 7
+                  }
+                ]
+              }
+            ],
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DocumentSplitPageSelection"
+              },
+              {
+                "title": "OpenAPI 3.0 null schema type",
+                "description": "The definition for a null schema type in OpenAPI `3.0`.",
+                "type": "object",
+                "nullable": true,
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "title": "Document Split output",
